@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('success', 'Category added.');
             }
         } elseif ($action === 'delete') {
-            $id = (int)post_str('id');
+            $id = post_str('id');
             // Check if category has items
             $stmt = $pdo->prepare('SELECT COUNT(*) FROM items WHERE category_id = :id');
             $stmt->execute([':id' => $id]);

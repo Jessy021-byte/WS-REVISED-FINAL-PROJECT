@@ -4,7 +4,7 @@ require_admin(); // <--- Changed from require_login()
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $id   = (int)post_str('id');
+    $id   = post_str('id');
     $pdo  = db();
 
     try {

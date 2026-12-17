@@ -16,9 +16,9 @@ if (is_logged_in() && !in_array($page, $hide_nav_pages)):
     </a>
     
     <!-- CHATS -->
-    <a href="<?= url('pages/chat.php') ?>" class="nav-item <?= $page === 'chat.php' ? 'active' : '' ?>">
+    <a href="<?= url('pages/messages.php') ?>" class="nav-item <?= $page === 'messages.php' ? 'active' : '' ?>">
       <i class="fa-regular fa-comment-dots"></i> 
-      <?php if ($page === 'chat.php'): ?><span>Chats</span><?php endif; ?>
+      <?php if ($page === 'messages.php'): ?><span>Messages</span><?php else: ?><span></span><?php endif; ?>
     </a>
 
     <?php if (is_admin()): ?>
@@ -52,6 +52,7 @@ if (is_logged_in() && !in_array($page, $hide_nav_pages)):
 
 <script src="<?= url('assets/js/app.js') ?>"></script>
 <script>
+  // Opens or closes the side navigation drawer.
   function toggleDrawer() {
     const drawer = document.getElementById('sideDrawer');
     const overlay = document.getElementById('drawerOverlay');

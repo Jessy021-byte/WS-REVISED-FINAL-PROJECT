@@ -6,7 +6,7 @@ $pdo    = db();
 $user   = current_user();
 $errors = [];
 
-$row = $pdo->prepare('SELECT full_name, profile_pic, id_number, program, course, created_at FROM users WHERE id = :id');
+$row = $pdo->prepare('SELECT id, full_name, profile_pic, id_number, program, course, created_at FROM users WHERE id = :id');
 $row->execute([':id' => $user['id']]);
 $dbUser = $row->fetch() ?: [];
 $extra  = $dbUser + ['id_number' => '', 'program' => '', 'course' => '', 'created_at' => null];
@@ -22,6 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $program   = post_str('program');
     $course    = post_str('course');
     if ($name === '') $errors['full_name'] = 'Name is required.';
+    if ($id_number !== '' && !ctype_digit($id_number)) $errors['id_number'] = 'ID number must contain numbers only.';
 
     [$picPath, $picErr] = upload_image($_FILES['profile_pic'] ?? [], 'avatar');
     if ($picErr) $errors['profile_pic'] = $picErr;
@@ -90,6 +91,10 @@ require __DIR__ . '/../includes/header.php';
         <span class="profile-info-label">Member Since</span>
         <span class="profile-info-value text-muted"><?= e(date('F j, Y', strtotime($user['created_at'] ?? 'now'))) ?></span>
       </div>
+      <div class="profile-info-item">
+        <span class="profile-info-label">Account ID</span>
+        <span class="profile-info-value"><?= e($extra['id'] ?? '') ?></span>
+      </div>
     </div>
 
     <button class="btn-primary" style="margin-top: 28px; width: auto; padding: 12px 28px; display:none;">Edit Profile</button>
@@ -109,13 +114,21 @@ require __DIR__ . '/../includes/header.php';
       <?php if (!empty($errors['full_name'])): ?><span class="field-error"><?= e($errors['full_name']) ?></span><?php endif; ?>
 
       <label class="input-label">ID Number</label>
-      <input type="text" name="id_number" class="input-box" value="<?= e($extra['id_number']) ?>">
+      <input type="text" name="id_number" class="input-box" value="<?= e($extra['id_number']) ?>" inputmode="numeric" maxlength="20">
+      <?php if (!empty($errors['id_number'])): ?><span class="field-error"><?= e($errors['id_number']) ?></span><?php endif; ?>
 
       <label class="input-label">Program</label>
-      <input type="text" name="program" class="input-box" value="<?= e($extra['program']) ?>">
+      <select name="program" id="profileProgram" class="input-box">
+        <option value="">Select program</option>
+        <?php foreach (array_keys(hcdc_program_course_options()) as $program): ?>
+          <option value="<?= e($program) ?>" <?= $extra['program'] === $program ? 'selected' : '' ?>><?= e($program) ?></option>
+        <?php endforeach; ?>
+      </select>
 
       <label class="input-label">Course</label>
-      <input type="text" name="course" class="input-box" value="<?= e($extra['course']) ?>">
+      <select name="course" id="profileCourse" class="input-box">
+        <option value="">Select course</option>
+      </select>
 
       <label class="input-label" style="margin-top: 20px;">Profile Picture (Optional)</label>
       <input type="file" name="profile_pic" accept="image/*" class="input-box" style="padding: 10px; background:#fff;">
@@ -131,10 +144,28 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
+  // Switches between profile view and edit mode.
   function toggleEdit(show) {
     document.getElementById('profileView').style.display = show ? 'none' : '';
     document.getElementById('profileEdit').style.display = show ? '' : 'none';
   }
+
+  const profileCourses = <?= json_encode(hcdc_program_course_options(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  const profileProgram = document.getElementById('profileProgram');
+  const profileCourse = document.getElementById('profileCourse');
+  const savedProfileCourse = <?= json_encode($extra['course']) ?>;
+  function updateProfileCourses() {
+    profileCourse.innerHTML = '<option value="">Select course</option>';
+    (profileCourses[profileProgram.value] || []).forEach(course => {
+      const option = document.createElement('option');
+      option.value = course;
+      option.textContent = course;
+      option.selected = course === savedProfileCourse;
+      profileCourse.appendChild(option);
+    });
+  }
+  profileProgram.addEventListener('change', updateProfileCourses);
+  updateProfileCourses();
 </script>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

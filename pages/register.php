@@ -27,6 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors['password'] = $m;
     }
     if ($password !== $confirm) $errors['confirm_password'] = 'Passwords do not match.';
+    if (!ctype_digit($old['id_number'])) {
+        $errors['id_number'] = 'ID number must contain numbers only.';
+    }
 
     if (empty($errors)) {
         try {
@@ -35,8 +38,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($stmt->fetch()) {
                 $errors['email'] = 'This email is already registered.';
             } else {
-                db()->prepare('INSERT INTO users (email, password_hash, full_name, id_number, program, course, role) VALUES (:e,:h,:n,:i,:pr,:c,"user")')
+                $userId = next_formatted_id(db(), 'users', 'USER-', 5);
+                db()->prepare('INSERT INTO users (id, email, password_hash, full_name, id_number, program, course, role) VALUES (:id,:e,:h,:n,:i,:pr,:c,"user")')
                     ->execute([
+                        ':id' => $userId,
                         ':e'  => $old['email'],
                         ':h'  => password_hash($password, PASSWORD_DEFAULT),
                         ':n'  => $old['full_name'],
@@ -89,21 +94,27 @@ require __DIR__ . '/../includes/header.php';
 
           <div class="floating-label">
             <input type="text" name="id_number" id="id_number" value="<?= e($old['id_number']) ?>" placeholder=" " required
-                   autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
+                   inputmode="numeric" maxlength="20" autocomplete="off"
+                   readonly onfocus="this.removeAttribute('readonly')">
             <label for="id_number">ID NUMBER</label>
             <?php if (!empty($errors['id_number'])): ?><span class="field-error"><?= e($errors['id_number']) ?></span><?php endif; ?>
           </div>
 
           <div class="floating-label">
-            <input type="text" name="program" id="program" value="<?= e($old['program']) ?>" placeholder=" " required
-                   autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
+            <select name="program" id="program" class="input-box" required>
+              <option value="">Select program</option>
+              <?php foreach (array_keys(hcdc_program_course_options()) as $program): ?>
+                <option value="<?= e($program) ?>" <?= $old['program'] === $program ? 'selected' : '' ?>><?= e($program) ?></option>
+              <?php endforeach; ?>
+            </select>
             <label for="program">PROGRAM</label>
             <?php if (!empty($errors['program'])): ?><span class="field-error"><?= e($errors['program']) ?></span><?php endif; ?>
           </div>
 
           <div class="floating-label">
-            <input type="text" name="course" id="course" value="<?= e($old['course']) ?>" placeholder=" " required
-                   autocomplete="off" readonly onfocus="this.removeAttribute('readonly')">
+            <select name="course" id="course" class="input-box" required>
+              <option value="">Select course</option>
+            </select>
             <label for="course">COURSE</label>
             <?php if (!empty($errors['course'])): ?><span class="field-error"><?= e($errors['course']) ?></span><?php endif; ?>
           </div>
@@ -144,7 +155,7 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
-  // The function now receives the button element directly as 'btn'
+  // Shows or hides a password field.
   function togglePassword(inputId, btn) {
     var input = document.getElementById(inputId);
     var icon = btn.querySelector('i');
@@ -159,6 +170,25 @@ require __DIR__ . '/../includes/header.php';
       icon.classList.add("fa-eye");
     }
   }
+
+  const courseOptions = <?= json_encode(hcdc_program_course_options(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  const programSelect = document.getElementById('program');
+  const courseSelect = document.getElementById('course');
+  const savedCourse = <?= json_encode($old['course']) ?>;
+
+  function updateCourseOptions() {
+    const choices = courseOptions[programSelect.value] || [];
+    courseSelect.innerHTML = '<option value="">Select course</option>';
+    choices.forEach(course => {
+      const option = document.createElement('option');
+      option.value = course;
+      option.textContent = course;
+      option.selected = course === savedCourse;
+      courseSelect.appendChild(option);
+    });
+  }
+  programSelect.addEventListener('change', updateCourseOptions);
+  updateCourseOptions();
 </script>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

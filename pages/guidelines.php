@@ -2,11 +2,22 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_login();
 
+$returnTo = get_str('return_to');
+$backUrl = preg_match('#^pages/[A-Za-z0-9_./?=&-]+$#', $returnTo)
+    ? url($returnTo)
+    : url('pages/home.php');
+
 $pageTitle = 'Guidelines · CrossRent';
 require __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="form-container glass-panel" style="padding: 30px; margin-top: 20px;">
+
+  <div style="margin-bottom: 16px;">
+    <a href="<?= e($backUrl) ?>" class="btn-outline" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600;"<?= $returnTo === '' ? ' onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }"' : '' ?>>
+      <i class="fa-solid fa-arrow-left"></i> Back
+    </a>
+  </div>
 
   <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 6px;">Community Guidelines</h1>
   <p class="text-muted" style="margin-bottom: 28px;">Please read and follow these rules to keep CrossRent safe and fair for everyone at HCDC.</p>
@@ -78,6 +89,22 @@ require __DIR__ . '/../includes/header.php';
     <div>
       <h3>8. Report Violations</h3>
       <p>If you encounter a listing or user that violates these guidelines, please report it to the admin immediately. Help us keep the community safe.</p>
+    </div>
+  </div>
+
+  <div class="guideline-section" id="return-policy">
+    <div class="guideline-icon"><i class="fa-solid fa-calendar-check"></i></div>
+    <div>
+      <h3>9. Rental Return Policy</h3>
+      <p>Rented items must be returned by the selected return date and at the agreed claim location. The renter is responsible for the item until it is confirmed returned by the owner or admin.</p>
+      <ul class="guideline-list">
+        <li>Return the item clean and in the same condition received.</li>
+        <li>Report damage or loss immediately; unauthorized replacements are not allowed.</li>
+        <li>Late returns incur a penalty of ₱10.00 for every started hour after the exact return date and time.</li>
+        <li>Late penalties continue until the item is confirmed returned and the transaction is completed.</li>
+        <li>The owner or admin must mark the item as returned before the transaction is completed.</li>
+        <li>Cancellation before approval restores the item's available stock.</li>
+      </ul>
     </div>
   </div>
 

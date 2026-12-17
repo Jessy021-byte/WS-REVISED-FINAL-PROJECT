@@ -1,0 +1,12 @@
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Block direct web access to internal folders
+    RewriteRule ^(config|database|includes|logs)(/|$) - [F,L]
+
+    # Block direct access to sensitive files
+    RewriteRule \.(sql|log|md|env|ini|bak|zip|git|gitignore)$ - [F,L]
+</IfModule>

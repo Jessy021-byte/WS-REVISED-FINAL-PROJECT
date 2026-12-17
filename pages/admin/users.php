@@ -8,7 +8,7 @@ $currentAdminId = current_user()['id'];
 // Handle Actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $targetId = (int)post_str('user_id');
+    $targetId = post_str('user_id');
     $action   = post_str('action');
 
     if ($targetId === $currentAdminId) {

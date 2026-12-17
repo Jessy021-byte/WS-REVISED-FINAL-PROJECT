@@ -93,6 +93,7 @@ require __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
+  // Shows or hides a password field.
   function togglePassword(id) {
     var input = document.getElementById(id);
     var icon = event.currentTarget.querySelector('i');
